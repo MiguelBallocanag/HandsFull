@@ -1,0 +1,70 @@
+QWidget { background: #f7f3e9; color: #183b35; font-family: 'Avenir Next', 'Arial'; font-size: 15px; }
+QLabel { background: transparent; }
+QFrame#card { background: #fffdf7; border: 1px solid #dcded2; border-radius: 18px; }
+QLabel#brand { font-size: 23px; font-weight: 700; }
+QLabel#brandmark { background: transparent; color: #183b35; padding: 0px 2px 0px 0px; font-size: 24px; }
+QLabel#heroHeading { font-size: 37px; font-weight: 700; }
+QLabel#heading { font-size: 25px; font-weight: 700; }
+QLabel#panelHeading { font-size: 20px; font-weight: 700; }
+QLabel#eyebrow { font-size: 12px; font-weight: 700; color: #638275; }
+QLabel#muted { color: #58736a; font-size: 13px; }
+QLabel#stepNumber { color: #91a997; font-size: 36px; font-weight: 700; }
+QLabel#instruction { font-size: 24px; font-weight: 500; }
+QLabel#timer { font-size: 36px; font-weight: 700; }
+QLabel#tip { background: #eff1d9; border-radius: 10px; padding: 10px; color: #183b35; font-size: 14px; }
+QLabel#feedback { background: #e7edcf; color: #183b35; border: 1px solid #d4dfb5; border-radius: 10px; padding: 9px 13px; font-weight: 600; }
+QLabel#preview { background: #e0e6d9; border-radius: 10px; font-size: 12px; }
+QLabel#gestureIcon { font-size: 34px; }
+QPushButton { background: #fffdf7; color: #183b35; border: 1px solid #cdd5c8; border-radius: 10px; padding: 9px 12px; font-weight: 600; }
+QPushButton:hover { background: #e9edda; }
+QPushButton:focus { border: 2px solid #638275; }
+QPushButton#primary { background: #183b35; color: #fffdf7; border: 1px solid #183b35; }
+QPushButton#primary:hover { background: #2c564b; }
+QPushButton#active { background: #e5edc5; padding: 12px; }
+QPushButton:disabled, QPushButton#primary:disabled { background: #e9e9df; border: 1px solid #e1e3d8; color: #87928b; }
+QLineEdit { background: #fffdf7; border: 1px solid #dcded2; border-radius: 10px; padding: 8px 12px; }
+QListWidget { background: transparent; border: none; outline: none; }
+QListWidget::item { background: #fffdf7; border: 1px solid #dcded2; border-radius: 10px; padding: 7px 12px; }
+QListWidget::item:selected { background: #dce96c; color: #183b35; border: 2px solid #638275; }
+QProgressBar { background: #e5e8dd; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; }
+QProgressBar::chunk { background: #638275; border-radius: 4px; }
+QScrollArea { background: transparent; border: none; }
+QWidget#heroCopy, QWidget#timerDial { background: transparent; }
+/* Figma Make visual refinement: colors and proportions from supplied CSS. */
+QWidget { font-family: 'Avenir Next', 'Helvetica Neue', 'Arial'; }
+QWidget#page, QWidget#cameraHolder { background: transparent; }
+QFrame#rule { background: #dcded2; }
+QPushButton#nav { border: none; border-radius: 0px; background: transparent; color: #62736e; padding: 14px 8px; }
+QPushButton#nav[selected="true"] { border-bottom: 3px solid #183b35; color: #183b35; }
+QLabel#heroHeading { font-size: 58px; font-weight: 500; }
+QLabel#introText { font-size: 17px; color: #5d6f69; }
+QFrame#cameraPanel { background: #e9f0e8; border: 1px solid #cdd8cf; border-radius: 18px; }
+QLabel#preview { background: #d6e0d5; border-radius: 12px; font-size: 14px; }
+QFrame#featured, QFrame#guideNote { background: #14352f; border: none; border-radius: 24px; }
+QLabel#heroTag { background: #dce96c; color: #183b35; border-radius: 10px; padding: 7px 12px; font-size: 11px; font-weight: 700; }
+QLabel#featureTitle { color: #fffdf7; font-size: 37px; font-weight: 500; }
+QLabel#featureBody { color: #bdcbc5; font-size: 15px; }
+QLabel#featureFacts { color: #e4e9e6; border-top: 1px solid #48665d; border-bottom: 1px solid #48665d; padding: 12px 0; font-size: 13px; }
+QLabel#featureHint { color: #aebeb7; font-size: 12px; }
+QPushButton#primary { background: #dce96c; border: 1px solid #dce96c; color: #183b35; padding: 13px 16px; }
+QPushButton#primary:hover { background: #e8f39a; }
+QPushButton#primary:disabled { background: #e9e9df; border: 1px solid #e1e3d8; color: #87928b; }
+QListWidget::item { border-radius: 14px; padding: 8px; }
+QListWidget::item:selected { background: #edf2d5; border: 2px solid #638275; color: #183b35; }
+QLabel#stepTitle { font-size: 34px; font-weight: 500; }
+QLabel#stepNumber { font-size: 52px; font-weight: 500; }
+QLabel#instruction { font-size: 22px; font-weight: 500; }
+QFrame#gestureCard { background: #fffdf7; border: 1px solid #dedfd6; border-radius: 17px; }
+QLabel#gestureIcon { font-size: 52px; }
+QLabel#actionChip { background: #e8eee7; color: #537066; border-radius: 9px; padding: 5px 9px; font-size: 10px; font-weight: 700; }
+QLabel#practiceBanner { background: #14352f; color: #fffdf7; border-radius: 14px; padding: 14px; font-size: 14px; }
+QLabel#noteTitle { color: #fffdf7; font-size: 25px; font-weight: 600; }
+QLabel#celebration { font-size: 75px; font-weight: 500; }
+QLabel#closing { font-size: 20px; color: #48605a; }
+
+QFrame#toast { background: #14352f; border: 1px solid #8fa34a; border-radius: 17px; }
+QLabel#toastIcon { background: #dce96c; color: #183b35; border: none; border-radius: 21px; min-width: 42px; max-width: 42px; min-height: 42px; max-height: 42px; font-size: 24px; font-weight: 700; }
+QLabel#toastTitle { background: transparent; color: #dce96c; font-size: 11px; font-weight: 700; }
+QLabel#toastMessage { background: transparent; color: #fffdf7; font-size: 16px; font-weight: 600; }
+QCheckBox { color: #183b35; font-size: 14px; spacing: 10px; padding: 4px 0px; }
+

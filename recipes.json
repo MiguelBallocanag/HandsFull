@@ -1,0 +1,262 @@
+[
+  {
+    "name": "Lemon garlic pasta with spring greens",
+    "servings": 4,
+    "meta": "25 min · Easy",
+    "description": "Silky, bright, and deeply comforting. A weeknight pasta that comes together with just a handful of ingredients.",
+    "color": "#f2d896",
+    "image": "assets/lemon-garlic-pasta-final.jpeg",
+    "ingredients": [
+      [
+        340,
+        "g",
+        "spaghetti or linguine"
+      ],
+      [
+        2,
+        "",
+        "fresh lemons"
+      ],
+      [
+        3,
+        "",
+        "garlic cloves"
+      ],
+      [
+        0.75,
+        "cup",
+        "grated parmesan"
+      ],
+      [
+        1,
+        "cup",
+        "green peas"
+      ],
+      [
+        0.25,
+        "cup",
+        "extra virgin olive oil"
+      ]
+    ],
+    "steps": [
+      {
+        "title": "Bring the water to a boil",
+        "text": "Fill a large pot with water, season generously with salt, and bring to a rolling boil over high heat.",
+        "tip": "The water should taste pleasantly salty.",
+        "seconds": 60
+      },
+      {
+        "title": "Cook the pasta",
+        "text": "Add the pasta and cook until just shy of al dente, about 2 minutes less than the package directions.",
+        "tip": "Reserve 1 cup of starchy pasta water before draining.",
+        "seconds": 480
+      },
+      {
+        "title": "Build the lemon sauce",
+        "text": "Warm olive oil in a wide pan. Add garlic and cook for 30 seconds, then stir in lemon zest and juice.",
+        "tip": "Keep the heat low so the garlic becomes fragrant without taking on color.",
+        "seconds": 30
+      },
+      {
+        "title": "Toss and finish",
+        "text": "Add pasta, parmesan, peas, and a splash of pasta water. Toss vigorously until glossy and creamy.",
+        "tip": "Add pasta water a little at a time until the sauce clings beautifully.",
+        "seconds": 60
+      }
+    ],
+    "short_name": "Lemon garlic pasta",
+    "photo": "assets/lemon-garlic-pasta-final.jpeg"
+  },
+  {
+    "name": "Miso glazed salmon",
+    "servings": 2,
+    "meta": "35 min · Medium",
+    "description": "Savory miso-glazed salmon with rice and tender greens.",
+    "color": "#d88963",
+    "ingredients": [
+      [
+        2,
+        "",
+        "salmon fillets"
+      ],
+      [
+        2,
+        "tbsp",
+        "white miso"
+      ],
+      [
+        1,
+        "tbsp",
+        "soy sauce"
+      ],
+      [
+        1,
+        "tbsp",
+        "honey"
+      ],
+      [
+        1,
+        "tsp",
+        "neutral oil"
+      ]
+    ],
+    "steps": [
+      {
+        "title": "Prepare the glaze",
+        "text": "Whisk the miso, soy sauce, honey and oil together. Preheat the oven to 400°F (200°C).",
+        "tip": "Pat the salmon dry so the glaze adheres.",
+        "seconds": 60
+      },
+      {
+        "title": "Coat the salmon",
+        "text": "Place the salmon on a lined baking tray and brush with the glaze.",
+        "tip": "Keep raw fish separate from ready-to-eat foods.",
+        "seconds": 60
+      },
+      {
+        "title": "Bake the salmon",
+        "text": "Bake until the thickest part reaches 145°F (63°C). Check after 10 minutes and continue cooking as needed.",
+        "tip": "Cooking time depends on the thickness of the fillets.",
+        "seconds": 600
+      },
+      {
+        "title": "Plate and serve",
+        "text": "Serve the salmon with your choice of cooked rice or greens.",
+        "tip": "Spoon over any cooked glaze from the tray.",
+        "seconds": 60
+      }
+    ],
+    "image": "assets/miso-glazed-salmon-final.webp",
+    "photo": "assets/miso-glazed-salmon-final.webp"
+  },
+  {
+    "name": "Spring vegetable rice",
+    "servings": 2,
+    "meta": "30 min · Easy",
+    "description": "A colorful rice bowl with spring vegetables, lemon and herbs.",
+    "color": "#96ad83",
+    "ingredients": [
+      [
+        1,
+        "cup",
+        "rice"
+      ],
+      [
+        2,
+        "cups",
+        "water"
+      ],
+      [
+        1,
+        "cup",
+        "green peas"
+      ],
+      [
+        1,
+        "cup",
+        "chopped asparagus"
+      ],
+      [
+        1,
+        "tbsp",
+        "olive oil"
+      ],
+      [
+        1,
+        "",
+        "lemon"
+      ]
+    ],
+    "steps": [
+      {
+        "title": "Prepare the rice",
+        "text": "Rinse the rice and cook according to package directions.",
+        "tip": "Use the amount of water recommended for your rice variety.",
+        "seconds": 900
+      },
+      {
+        "title": "Prepare the vegetables",
+        "text": "Chop the asparagus and measure the peas while the rice cooks.",
+        "tip": "Cut vegetables evenly so they cook at the same rate.",
+        "seconds": 60
+      },
+      {
+        "title": "Sauté the vegetables",
+        "text": "Heat the oil, then sauté asparagus and peas until tender.",
+        "tip": "Keep the vegetables bright and slightly crisp.",
+        "seconds": 240
+      },
+      {
+        "title": "Combine and season",
+        "text": "Fold the vegetables into the cooked rice and finish with lemon juice. Season to taste.",
+        "tip": "Fluff the rice gently with a fork.",
+        "seconds": 60
+      }
+    ],
+    "image": "assets/spring-vegetable-rice.png",
+    "photo": "assets/spring-vegetable-rice.jpg"
+  },
+  {
+    "name": "Soft scrambled eggs",
+    "servings": 2,
+    "meta": "10 min · Easy",
+    "description": "Creamy, custardy scrambled eggs with salt and black pepper. Fast, simple, and perfect for breakfast.",
+    "color": "#f3d85d",
+    "image": "assets/soft-scrambled-eggs-final.webp",
+    "photo": "assets/soft-scrambled-eggs-final.webp",
+    "ingredients": [
+      [
+        4,
+        "",
+        "large eggs"
+      ],
+      [
+        1,
+        "tbsp",
+        "butter"
+      ],
+      [
+        2,
+        "tbsp",
+        "milk or cream"
+      ],
+      [
+        0.25,
+        "tsp",
+        "salt"
+      ],
+      [
+        0.125,
+        "tsp",
+        "black pepper"
+      ]
+    ],
+    "steps": [
+      {
+        "title": "Whisk the eggs",
+        "text": "Crack the eggs into a bowl. Add the milk or cream, salt, and pepper, then whisk until the mixture is fully combined.",
+        "tip": "Whisking well gives you softer, more even curds.",
+        "seconds": 60
+      },
+      {
+        "title": "Melt the butter",
+        "text": "Set a nonstick skillet over low heat and melt the butter until it foams lightly but does not brown.",
+        "tip": "Keep the heat low so the eggs stay creamy instead of dry.",
+        "seconds": 30
+      },
+      {
+        "title": "Cook gently",
+        "text": "Pour in the eggs and stir slowly with a spatula, sweeping across the pan as soft curds begin to form.",
+        "tip": "Pull the pan off the heat briefly if the eggs start cooking too quickly.",
+        "seconds": 120
+      },
+      {
+        "title": "Finish and serve",
+        "text": "Remove the eggs while they still look slightly glossy. Spoon onto a plate and serve right away.",
+        "tip": "The eggs continue to cook from residual heat after leaving the pan.",
+        "seconds": 30
+      }
+    ],
+    "short_name": "Scrambled eggs"
+  }
+]
