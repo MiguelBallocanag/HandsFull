@@ -2,8 +2,11 @@
 
 A Python/PySide6 desktop cooking assistant using local JSON recipes, OpenCV webcam capture, and Google's pretrained MediaPipe Gesture Recognizer. No account or server required.
 
-## Youtube Video
-https://youtu.be/Q5IAAszp8rw?si=-VYf2U9WCyNQ7272
+## Video Demonstration
+
+[![Hands Full Video Demonstration](https://img.youtube.com/vi/Q5IAAszp8rw/maxresdefault.jpg)](https://youtu.be/Q5IAAszp8rw)
+
+Click the thumbnail above to watch the Hands Full prototype demonstration.
 
 ## Run on macOS (Python 3.11 recommended)
 
