@@ -47,7 +47,3 @@ Keep the virtual environment in the project folder where it was created. If the 
 - `test_core.py`: deterministic tests of state and gesture filtering.
 
 Run tests with `python -m unittest -v`.
-
-## Prototype scope and caveats
-
-The prototype includes functionality for FR01–FR13. FR14 local search works in the interface; FR15 includes a gesture guide with a practice mode; FR16 is a placeholder for additional timers (one timer is functional in the code). FR17–FR21 are future work. The interface is an approximation of P3 rather than a pixel-perfect recreation. The recipe data are sample content. Fist behavior uses the most recent action type to disambiguate undo versus timer reset. Gesture recognition performance may vary with lighting, hand position, and webcam configuration. The automated tests cover application logic only; webcam inference and full GUI behavior depend on the target computer and camera setup.
