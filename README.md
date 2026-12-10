@@ -4,7 +4,7 @@ A Python/PySide6 desktop cooking assistant using local JSON recipes, OpenCV webc
 
 ## Run on macOS (Python 3.11 recommended)
 
-From Terminal, open this folder (in VS Code: File > Open Folder, then Terminal > New Terminal):
+From Terminal, open this folder (in VS Code: File > Open Folder, then Terminal > New Terminal): 
 
 ```sh
 python3.11 -m venv .venv
