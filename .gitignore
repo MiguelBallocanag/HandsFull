@@ -31,3 +31,30 @@ repair_*.py
 # IDE
 .vscode/
 .idea/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Development leftovers
+*.zip
+*.log
+*.bak
+*.orig
+apply_*.py
+repair_*.py
+
+# IDE
+.vscode/
+.idea/
