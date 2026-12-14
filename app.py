@@ -9,8 +9,11 @@ from PySide6.QtCore import Qt, QTimer, Slot, QLibraryInfo, QSize, QRectF
 from PySide6.QtGui import QPixmap, QShortcut, QKeySequence, QPainter, QPen, QColor, QPainterPath, QFont, QIcon
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QListWidget, QLineEdit, QProgressBar, QStackedWidget,
-    QFrame, QMessageBox, QSizePolicy, QListView, QListWidgetItem, QGridLayout, QScrollArea, QCheckBox)
+    QFrame, QMessageBox, QSizePolicy, QListView, QListWidgetItem, QGridLayout, QScrollArea, QCheckBox, QInputDialog)
 from core import Session
+from mealdb_qt import MealDBClient
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from camera import Camera
 
 ROOT = Path(__file__).parent
@@ -42,6 +45,23 @@ def card(name='card', margins=18):
     return w,l
 
 
+def recipe_pixmap(recipe):
+    """Load a local recipe image or a downloaded online image."""
+    pix = QPixmap()
+    if not recipe:
+        return pix
+    if recipe.get('mealdb_id'):
+        if recipe.get('_image_bytes'):
+            pix.loadFromData(recipe['_image_bytes'])
+        return pix
+    for key in ('photo', 'image'):
+        if recipe.get(key):
+            pix = QPixmap(str(ROOT / recipe[key]))
+            if not pix.isNull():
+                break
+    return pix
+
+
 class FoodImage(QLabel):
     """Crop the supplied Figma image to its available space."""
     def __init__(self, radius=20, circle=False):
@@ -55,11 +75,7 @@ class FoodImage(QLabel):
         self.color = '#dce9b5'
 
     def set_recipe(self, recipe):
-        image = recipe.get('image') if recipe else None
-        photo = recipe.get('photo') if recipe else None
-        self.source = QPixmap(str(ROOT / photo)) if photo else QPixmap()
-        if self.source.isNull() and image:
-            self.source = QPixmap(str(ROOT / image))
+        self.source = recipe_pixmap(recipe)
         self.placeholder = recipe.get('name','') if recipe else ''
         self.color = recipe.get('color','#e2e6d0') if recipe else '#e2e6d0'
         self.update()
@@ -146,6 +162,12 @@ class Window(QWidget):
         self.camera_slots=[]
         self.feedback = label('Choose a recipe to get started.','feedback',True); root.addWidget(self.feedback)
         footer=QHBoxLayout(); footer.addWidget(label('Cook freely. Touch less.','muted')); footer.addStretch(); footer.addWidget(label('Camera processing stays on your device.','muted')); root.addLayout(footer)
+        self.online_recipes = []
+        self.online_query = None
+        self.mealdb = MealDBClient(self)
+        self.mealdb.results.connect(self.online_results)
+        self.mealdb.failed.connect(self.online_failed)
+        self.mealdb.image_ready.connect(self.online_image_ready)
         self.ingredient_checks = {}
         self.ingredient_line_cache = ()
         self.build_home(); self.build_cook(); self.build_finish(); self.build_guide()
@@ -278,34 +300,95 @@ class Window(QWidget):
         self.hero_description=label('','featureBody',True); cl.addWidget(self.hero_description)
         self.hero_facts=label('','featureFacts',True); cl.addWidget(self.hero_facts)
         cl.addStretch(); self.start_button=button('Start cooking  →',lambda:self.dispatch('confirm'),True); cl.addWidget(self.start_button)
-        cl.addWidget(label('👍  Or show a thumbs up to open','featureHint',True)); hl.addWidget(copy,9); l.addWidget(hero)
+        cl.addWidget(label('👍  Or show a thumbs up to open','featureHint',True)); self.source_button=button('View original on TheMealDB ↗', self.open_recipe_source); self.source_button.hide(); cl.addWidget(self.source_button); hl.addWidget(copy,9); l.addWidget(hero)
         row=QHBoxLayout(); title=QVBoxLayout(); title.setSpacing(3); title.addWidget(label('MORE TO TRY','eyebrow')); title.addWidget(label('Quick weeknight wins','heading')); row.addLayout(title); row.addStretch(); row.addWidget(label('☝️  Swipe left or right to browse','muted')); l.addLayout(row)
-        self.search=QLineEdit(); self.search.setPlaceholderText('Search recipes…'); self.search.textChanged.connect(self.filter_recipes); l.addWidget(self.search)
+        search_row=QHBoxLayout()
+        self.search=QLineEdit(); self.search.setPlaceholderText('Search recipes…'); self.search.textChanged.connect(self.filter_recipes); search_row.addWidget(self.search,1)
+        self.online_button=button('Search online',self.search_online); search_row.addWidget(self.online_button); self.search.returnPressed.connect(self.search_online); l.addLayout(search_row)
+        self.online_status=label('Search local recipes, or search TheMealDB online.','muted',True); l.addWidget(self.online_status)
         self.list=QListWidget(); self.list.setFlow(QListView.Flow.LeftToRight); self.list.setWrapping(False); self.list.setSpacing(8); self.list.setIconSize(QSize(92,70)); self.list.setFixedHeight(120); self.list.setHorizontalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
         self.list.currentRowChanged.connect(self.update_featured); self.list.itemClicked.connect(lambda item: self.show_action_toast('RECIPE SELECTED', item.text().splitlines()[0])); self.list.itemDoubleClicked.connect(lambda _:self.dispatch('confirm')); l.addWidget(self.list)
         l.addStretch()
 
     def filter_recipes(self, query):
         """Update the displayed recipes to match the search query."""
-        self.filtered=[r for r in self.state.recipes if query.lower() in r['name'].lower()]
+        query = query.strip()
+        if query != self.online_query:
+            self.mealdb.cancel()
+            self.online_query = None
+            self.online_recipes = []
+            self.online_button.setEnabled(True)
+            self.online_status.setText('Search local recipes, or search TheMealDB online.')
+        self.refresh_recipe_list(query)
+
+    def refresh_recipe_list(self, query):
+        """Render local matches and any results for this exact online search."""
+        self.filtered=[r for r in self.state.recipes if query.casefold() in r['name'].casefold()]
+        if query == self.online_query:
+            self.filtered.extend(self.online_recipes)
         self.list.clear()
         for r in self.filtered:
             item=QListWidgetItem(r.get('short_name',r['name'])+'\n'+r.get('meta',''))
-            path=ROOT/r.get('photo','')
-            pix=QPixmap(str(path)) if path.is_file() else QPixmap()
-            if pix.isNull(): pix=QPixmap(str(ROOT/r['image']))
-            if not pix.isNull():
-                pix=pix.scaled(84,66,Qt.AspectRatioMode.KeepAspectRatioByExpanding,Qt.TransformationMode.SmoothTransformation)
-                pix=pix.copy((pix.width()-84)//2,(pix.height()-66)//2,84,66)
-                item.setIcon(QIcon(pix))
+            self.set_recipe_icon(item,r)
             item.setSizeHint(QSize(285,90)); self.list.addItem(item)
         self.list.setCurrentRow(0 if self.filtered else -1)
         self.update_featured(self.list.currentRow())
+
+    def set_recipe_icon(self,item,recipe):
+        pix=recipe_pixmap(recipe)
+        if not pix.isNull():
+            pix=pix.scaled(84,66,Qt.AspectRatioMode.KeepAspectRatioByExpanding,Qt.TransformationMode.SmoothTransformation)
+            pix=pix.copy((pix.width()-84)//2,(pix.height()-66)//2,84,66)
+            item.setIcon(QIcon(pix))
+
+    def search_online(self):
+        """Send an explicit recipe-name search without blocking cooking or gestures."""
+        query=self.search.text().strip()
+        if not query:
+            self.online_status.setText('Enter a recipe name first.'); return
+        if not self.online_button.isEnabled(): return
+        self.online_query=query; self.online_recipes=[]
+        self.refresh_recipe_list(query)
+        self.online_button.setEnabled(False)
+        self.online_status.setText('Searching TheMealDB…')
+        self.mealdb.search(query)
+
+    def online_results(self,query,recipes):
+        if query != self.online_query or query != self.search.text().strip(): return
+        self.online_recipes=recipes
+        self.refresh_recipe_list(query)
+        self.online_button.setEnabled(True)
+        self.online_status.setText(f'{len(recipes)} online recipes · Recipe data and imagery: TheMealDB' if recipes else 'No online recipes found. Try another name.')
+        for recipe in recipes:
+            self.mealdb.image(query,recipe)
+
+    def online_failed(self,query,message):
+        if query != self.online_query: return
+        self.online_button.setEnabled(True)
+        self.online_status.setText(message)
+
+    def online_image_ready(self,query,recipe,data):
+        if query != self.online_query: return
+        recipe['_image_bytes']=data
+        for row,r in enumerate(self.filtered):
+            if r is recipe:
+                self.set_recipe_icon(self.list.item(row),recipe)
+                if row == self.list.currentRow(): self.hero_image.set_recipe(recipe)
+                break
+        if self.state.recipe is recipe and self.state.finished:
+            self.finish_image.set_recipe(recipe)
+
+    def open_recipe_source(self):
+        row=self.list.currentRow()
+        if 0 <= row < len(self.filtered):
+            url=self.filtered[row].get('source_url')
+            if url: QDesktopServices.openUrl(QUrl(url))
 
     def update_featured(self,row):
         """Refresh the featured recipe when the highlighted item changes."""
         r=self.filtered[row] if 0<=row<len(self.filtered) else None
         self.hero_image.set_recipe(r); self.start_button.setEnabled(r is not None)
+        self.source_button.setVisible(bool(r and r.get('source_url')))
         self.hero_tag.setText('TODAY’S PICK' if r and r is self.state.recipes[0] else 'SELECTED RECIPE' if r else 'NO RESULTS')
         self.hero_title.setText(r['name'] if r else 'No recipes found')
         self.hero_description.setText(r.get('description','') if r else 'Try a different search.')
@@ -318,7 +401,9 @@ class Window(QWidget):
         content=QHBoxLayout(); content.setSpacing(12); l.addLayout(content,1)
         self.ingredient_box,il=card(); self.ingredient_box.setMinimumWidth(200); self.ingredient_box.setMaximumWidth(275); content.addWidget(self.ingredient_box,3)
         il.addWidget(label('INGREDIENTS','eyebrow')); il.addWidget(label('Everything you’ll need','panelHeading',True))
-        servings=QHBoxLayout(); servings.addWidget(label('Serves','muted')); servings.addStretch(); servings.addWidget(button('−',lambda:self.servings(-1))); self.serving_count=label('','panelHeading'); self.serving_count.setAlignment(Qt.AlignmentFlag.AlignCenter); servings.addWidget(self.serving_count); servings.addWidget(button('+',lambda:self.servings(1))); il.addLayout(servings)
+        servings=QHBoxLayout(); self.servings_caption=label('Serves','muted'); servings.addWidget(self.servings_caption); servings.addStretch(); self.servings_minus=button('−',lambda:self.servings(-1)); servings.addWidget(self.servings_minus); self.serving_count=label('','panelHeading'); self.serving_count.setAlignment(Qt.AlignmentFlag.AlignCenter); servings.addWidget(self.serving_count); self.servings_plus=button('+',lambda:self.servings(1)); servings.addWidget(self.servings_plus); il.addLayout(servings)
+        self.serving_note=label("Original serving size unknown",'muted',True); self.serving_note.setToolTip("Unclear amounts stay unchanged; check quantities in the instructions when adjusting batch size."); self.serving_note.hide(); il.addWidget(self.serving_note)
+        self.original_servings_button=button('Set original servings', self.edit_original_servings); self.original_servings_button.hide(); il.addWidget(self.original_servings_button)
         self.ingredients_widget = QWidget(); self.ingredients_layout = QVBoxLayout(self.ingredients_widget); self.ingredients_layout.setContentsMargins(0,0,0,0); self.ingredients_layout.setSpacing(8); self.ingredients_layout.addStretch()
         scroll=QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.Shape.NoFrame); scroll.setWidget(self.ingredients_widget); scroll.setMinimumHeight(220); il.addWidget(scroll,1)
         il.addWidget(button('✌  Hide ingredients',lambda:self.dispatch('ingredients')))
@@ -327,7 +412,8 @@ class Window(QWidget):
         self.step_info=label('','eyebrow'); ins.addWidget(self.step_info); self.progress=QProgressBar(); self.progress.setTextVisible(False); ins.addWidget(self.progress)
         self.step_number=label('01','stepNumber'); ins.addWidget(self.step_number)
         self.step_title=label('','stepTitle',True); ins.addWidget(self.step_title)
-        self.instruction=label('','instruction',True); ins.addWidget(self.instruction,1)
+        self.instruction=label('','instruction',True)
+        instruction_scroll=QScrollArea(); instruction_scroll.setWidgetResizable(True); instruction_scroll.setFrameShape(QFrame.Shape.NoFrame); instruction_scroll.setWidget(self.instruction); ins.addWidget(instruction_scroll,1)
         self.tip=label('','tip',True); ins.addWidget(self.tip)
         nav=QHBoxLayout(); self.prev=button('← Previous',lambda:self.dispatch('previous')); nav.addWidget(self.prev); self.next=button('Next →',lambda:self.dispatch('next'),True); nav.addWidget(self.next); ins.addLayout(nav)
         ins.addWidget(label('☝  Point up and swipe left or right','muted',True))
@@ -337,6 +423,7 @@ class Window(QWidget):
         th=QHBoxLayout(); th.addWidget(label('◷  TIMER','eyebrow')); th.addStretch(); th.addWidget(button('↻',self.reset_timer)); tl.addLayout(th)
         self.dial=TimerDial(); self.timer_label=self.dial.time; self.timer_status=self.dial.status; tl.addWidget(self.dial)
         self.timer_button=button('Start timer',lambda:self.dispatch('confirm'),True); tl.addWidget(self.timer_button)
+        self.online_timer_note=label('Manual timer · 60 s default (not recipe-specific)','muted',True); self.online_timer_note.hide(); tl.addWidget(self.online_timer_note)
         tl.addWidget(label('👍 Start / pause    ✊ Reset after timer command','muted',True)); tl.addWidget(label('✋ Hold palm 0.65 s to toggle gestures','muted',True)); tl.addWidget(label('Additional timers: planned','muted',True))
 
     def build_finish(self):
@@ -452,6 +539,8 @@ class Window(QWidget):
 
     def dispatch(self, cmd, gesture=False):
         """Handle shared navigation, confirmation, ingredient, undo and toggle commands from gestures or manual controls."""
+        if QApplication.activeModalWidget() is not None:
+            return
         s=self.state
         # Keep the reactivation gesture available even when other gestures are paused.
         if gesture and not s.active and cmd!='toggle': return
@@ -508,10 +597,27 @@ class Window(QWidget):
         self.state.change_servings(delta)
         if self.state.recipe and self.state.servings != previous:
             self.last_action='navigation'
-            message = 'Serving size increased' if delta > 0 else 'Serving size decreased'
+            batch = self.state.batch_mode
+            message = f'Batch size: {self.state.servings:g}×' if batch else ('Serving size increased' if delta > 0 else 'Serving size decreased')
+            self.feedback.setText(message)
+            self.show_action_toast('BATCH SIZE UPDATED' if batch else 'SERVING SIZE UPDATED', message)
+        self.render()
+
+    def edit_original_servings(self):
+        """Let the cook supply or clear the original serving count for an online recipe."""
+        s = self.state
+        if not s.recipe or not s.recipe.get('mealdb_id'):
+            return
+        count, accepted = QInputDialog.getInt(
+            self, 'Original servings',
+            'How many servings does the original recipe make?\nEnter 0 if unknown. Changing this resets quantities to the original batch.',
+            s.original_servings or 0, 0, 100, 1)
+        if accepted and s.set_original_servings(count or None):
+            self.last_action = 'navigation'
+            message = f'Original servings: {count}' if count else 'Original serving size unknown'
             self.feedback.setText(message)
             self.show_action_toast('SERVING SIZE UPDATED', message)
-        self.render()
+            self.render()
 
     def reset_timer(self):
         """Reset the cooking timer and update its interface."""
@@ -542,11 +648,27 @@ class Window(QWidget):
         self.progress.setValue(pct)
         step=s.recipe['steps'][s.step]
         self.step_number.setText(f'{s.step+1:02d}')
+        online=bool(s.recipe.get('mealdb_id'))
         self.step_title.setText(step.get('title','Current step'))
+        self.step_title.setVisible(True)
         self.instruction.setText(step['text'])
         self.tip.setText('✦  COOK’S TIP\n'+step.get('tip','Take your time and prepare the next ingredients.'))
         self.ingredient_box.setVisible(s.ingredients); self.show_ingredients.setVisible(not s.ingredients)
-        self.serving_count.setText(str(s.servings))
+        self.servings_caption.setText('Batch size' if s.batch_mode else 'Serves')
+        self.serving_count.setText(f'{s.servings:g}×' if s.batch_mode else str(s.servings))
+        low, high = s.serving_bounds
+        self.servings_minus.setEnabled(s.servings > low)
+        self.servings_plus.setEnabled(s.servings < high)
+        if online:
+            if s.original_servings is None:
+                self.serving_note.setText('Original serving size unknown')
+            else:
+                source = 'recipe' if s.original_servings == s.recipe.get('original_servings') else 'manual'
+                self.serving_note.setText(f'Original servings: {s.original_servings} ({source})')
+            self.original_servings_button.setText('Set original servings' if s.batch_mode else 'Edit original servings')
+        self.serving_note.setVisible(online)
+        self.original_servings_button.setVisible(online)
+        self.online_timer_note.setVisible(online)
         self.refresh_ingredient_checklist()
         self.prev.setEnabled(s.step>0)
         self.next.setText('Finish cooking ✓' if s.step==len(s.recipe['steps'])-1 else 'Next step →')
@@ -568,6 +690,7 @@ class Window(QWidget):
 
     def closeEvent(self,event):
         """Stop the camera worker before closing the window."""
+        self.mealdb.cancel()
         if self.camera and self.camera.isRunning():
             self.camera.requestInterruption(); self.camera.wait()
         event.accept()
